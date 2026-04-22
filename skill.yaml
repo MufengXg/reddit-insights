@@ -1,0 +1,71 @@
+name: reddit-insights
+description: |
+  Reddit 热门内容洞察工具。输入 subreddit 名称（如 r/AskReddit），自动获取一周内最热门的帖子、
+  高赞评论，使用 Kimi AI 生成内容综述，并下载帖子图片保存到本地。
+
+  使用示例：
+  - "帮我分析 r/technology 本周的热点"
+  - "获取 r/Python 最近的热门讨论"
+  - "分析一下 r/funny 这周的热门帖子"
+
+version: 1.0.0
+author: reddit-insights
+license: MIT
+
+# OpenClaw 配置
+entry_point: main.py
+python_version: "3.12"
+
+# 依赖项
+dependencies:
+  - praw>=7.7.1
+  - python-dotenv>=1.0.0
+  - requests>=2.32.0
+  - openai>=1.0.0  # 用于 Kimi API（兼容 OpenAI SDK）
+
+# 环境变量配置
+env_vars:
+  - name: REDDIT_CLIENT_ID
+    description: Reddit API Client ID
+    required: true
+  - name: REDDIT_CLIENT_SECRET
+    description: Reddit API Client Secret
+    required: true
+  - name: REDDIT_USER_AGENT
+    description: Reddit API User Agent
+    required: true
+  - name: KIMI_API_KEY
+    description: Kimi API Key (Moonshot AI)
+    required: true
+  - name: KIMI_BASE_URL
+    description: Kimi API Base URL
+    default: https://api.moonshot.cn/v1
+
+# 默认配置
+config:
+  # 数据获取配置
+  fetch:
+    days_back: 7
+    max_posts: 10
+    min_upvotes: 5
+    max_comments_per_post: 20
+    min_comment_upvotes: 3
+
+  # Kimi API 配置
+  kimi:
+    model: "kimi-k2.5"
+    temperature: 1.0  # kimi-k2.5 只支持 temperature=1
+    max_tokens: 4096
+
+  # 图片下载配置
+  images:
+    enabled: true
+    save_dir: "images"
+    max_image_size_mb: 10
+    supported_formats: ["jpg", "jpeg", "png", "gif", "webp"]
+
+  # 输出配置
+  output:
+    format: "markdown"
+    save_dir: "reports"
+    include_raw_data: true
